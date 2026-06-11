@@ -1,3 +1,4 @@
+
 <script lang="ts">
 	import { goto, afterNavigate } from '$app/navigation';
 	import type { SortedSubject } from '$lib/subject-sorting';
@@ -64,7 +65,6 @@
 				multiColumnCategories = Object.keys(json.multiColumnCategories ?? {});
 			}
 		} catch {
-			// silently fail — no saved data
 		} finally {
 			initialLoading = false;
 		}
@@ -77,9 +77,7 @@
 			if (res.ok && !json.empty && json.enrollments) {
 				enrollResult = json;
 			}
-		} catch {
-			// silently fail — no saved data
-		}
+		} catch {}
 	}
 
 	onMount(() => {
@@ -87,7 +85,6 @@
 		loadSavedEnrollment();
 	});
 
-	// Reload saved division when navigating back from editor
 	afterNavigate(({ from }) => {
 		if (from?.url.pathname.includes('division-table')) {
 			loadSavedDivision();
@@ -108,16 +105,13 @@
 		error = null;
 		result = null;
 		multiColumnCategories = [];
-
 		try {
 			const res = await fetch('/admin/division', { method: 'POST' });
 			const json = await res.json();
-
 			if (!res.ok) {
 				error = json.error ?? 'Chyba při spouštění algoritmu';
 				return;
 			}
-
 			result = json;
 			multiColumnCategories = Object.keys(json.multiColumnCategories ?? {});
 		} catch (e) {
@@ -131,16 +125,13 @@
 		enrollLoading = true;
 		enrollError = null;
 		enrollResult = null;
-
 		try {
 			const res = await fetch('/admin/enrollment', { method: 'POST' });
 			const json = await res.json();
-
 			if (!res.ok) {
 				enrollError = json.error ?? 'Chyba při zařazování studentů';
 				return;
 			}
-
 			enrollResult = json;
 		} catch (e) {
 			enrollError = 'Nepodařilo se spojit se serverem';
@@ -150,108 +141,108 @@
 	}
 </script>
 
-<div style="max-width: 1200px; margin: 0 auto; padding: 2rem;">
-	<h1 style="margin-bottom: 0.5rem;">Admin Dashboard</h1>
-	<p style="color: #666; margin-bottom: 2rem;">Vítejte, {data.user?.email}</p>
+<div class="max-w-6xl mx-auto px-6 py-10">
+	<h1 class="font-heading text-4xl  text-gray-900 mb-1">Admin Dashboard</h1>
+	<p class="text-gray-500 mb-8">Vítejte, {data.user?.email}</p>
 
-	<div style="display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
-		<div style="border: 1px solid #ddd; padding: 1.5rem; border-radius: 8px;">
-			<h2 style="margin-bottom: 0.5rem;">Správa předmětů</h2>
-			<p style="margin-bottom: 1rem; color: #666;">Schvalování a zamítání předmětů zadaných učiteli.</p>
+	<div class="grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+
+		<div class="border border-gray-200 rounded-2xl p-6 flex flex-col gap-3">
+			<h2 class="text-lg font-600 text-gray-900">Správa předmětů</h2>
+			<p class="text-gray-500 text-sm flex-1">Schvalování a zamítání předmětů zadaných učiteli.</p>
 			{#if data.waitlistedCount > 0}
-				<p style="margin-bottom: 1rem; color: #e67e00; font-weight: 600;">{data.waitlistedCount} {data.waitlistedCount === 1 ? 'předmět čeká' : data.waitlistedCount < 5 ? 'předměty čekají' : 'předmětů čeká'} na vyřízení</p>
+				<p class="text-amber-600 font-600 text-sm">{data.waitlistedCount} {data.waitlistedCount === 1 ? 'předmět čeká' : data.waitlistedCount < 5 ? 'předměty čekají' : 'předmětů čeká'} na vyřízení</p>
 			{/if}
-			<button onclick={() => goto('/admin/subjects')} style="padding: 0.5rem 1rem; cursor: pointer;">
+			<button onclick={() => goto('/admin/subjects')} class="bg-violet-600 hover:bg-violet-500 text-white rounded-full px-5 py-2 text-sm font-500 transition-colors cursor-pointer w-fit">
 				Spravovat předměty
 			</button>
 		</div>
 
-		<div style="border: 1px solid #ddd; padding: 1.5rem; border-radius: 8px;">
-			<h2 style="margin-bottom: 0.5rem;">Nahrát uživatele</h2>
-			<p style="margin-bottom: 1rem; color: #666;">Hromadné nahrání uživatelů z CSV nebo Excel souboru.</p>
-			<button onclick={() => goto('/admin/upload-users')} style="padding: 0.5rem 1rem; cursor: pointer;">
+		<div class="border border-gray-200 rounded-2xl p-6 flex flex-col gap-3">
+			<h2 class="text-lg font-600 text-gray-900">Nahrát uživatele</h2>
+			<p class="text-gray-500 text-sm flex-1">Hromadné nahrání uživatelů z CSV nebo Excel souboru.</p>
+			<button onclick={() => goto('/admin/upload-users')} class="bg-violet-600 hover:bg-violet-500 text-white rounded-full px-5 py-2 text-sm font-500 transition-colors cursor-pointer w-fit">
 				Přejít na nahrávání
 			</button>
 		</div>
 
-		<div style="border: 1px solid #ddd; padding: 1.5rem; border-radius: 8px;">
-			<h2 style="margin-bottom: 0.5rem;">Správa uživatelů</h2>
-			<p style="margin-bottom: 1rem; color: #666;">Zobrazit a upravit všechny uživatele v databázi.</p>
-			<button onclick={() => goto('/admin/manage-users')} style="padding: 0.5rem 1rem; cursor: pointer;">
+		<div class="border border-gray-200 rounded-2xl p-6 flex flex-col gap-3">
+			<h2 class="text-lg font-600 text-gray-900">Správa uživatelů</h2>
+			<p class="text-gray-500 text-sm flex-1">Zobrazit a upravit všechny uživatele v databázi.</p>
+			<button onclick={() => goto('/admin/manage-users')} class="bg-violet-600 hover:bg-violet-500 text-white rounded-full px-5 py-2 text-sm font-500 transition-colors cursor-pointer w-fit">
 				Upravit uživatele
 			</button>
 		</div>
 
-		<div style="border: 1px solid #ddd; padding: 1.5rem; border-radius: 8px;">
-			<h2 style="margin-bottom: 0.5rem;">Časové okno pro odesílání předmětů</h2>
-			<p style="margin-bottom: 1rem; color: #666;">Nastavte, kdy mohou učitelé odesílat předměty.</p>
-			<button onclick={() => goto('/admin/submission-window')} style="padding: 0.5rem 1rem; cursor: pointer;">
+		<div class="border border-gray-200 rounded-2xl p-6 flex flex-col gap-3">
+			<h2 class="text-lg font-600 text-gray-900">Časové okno pro odesílání předmětů</h2>
+			<p class="text-gray-500 text-sm flex-1">Nastavte, kdy mohou učitelé odesílat předměty.</p>
+			<button onclick={() => goto('/admin/submission-window')} class="bg-violet-600 hover:bg-violet-500 text-white rounded-full px-5 py-2 text-sm font-500 transition-colors cursor-pointer w-fit">
 				Nastavit časové okno
 			</button>
 		</div>
 
-		<div style="border: 1px solid #ddd; padding: 1.5rem; border-radius: 8px;">
-			<h2 style="margin-bottom: 0.5rem;">Časové okno pro hlasování</h2>
-			<p style="margin-bottom: 1rem; color: #666;">Nastavte, kdy mohou studenti hlasovat (pro každý ročník zvlášť).</p>
-			<button onclick={() => goto('/admin/voting-window')} style="padding: 0.5rem 1rem; cursor: pointer;">
+		<div class="border border-gray-200 rounded-2xl p-6 flex flex-col gap-3">
+			<h2 class="text-lg font-600 text-gray-900">Časové okno pro hlasování</h2>
+			<p class="text-gray-500 text-sm flex-1">Nastavte, kdy mohou studenti hlasovat (pro každý ročník zvlášť).</p>
+			<button onclick={() => goto('/admin/voting-window')} class="bg-violet-600 hover:bg-violet-500 text-white rounded-full px-5 py-2 text-sm font-500 transition-colors cursor-pointer w-fit">
 				Nastavit hlasovací okna
 			</button>
 		</div>
 
-		<div style="border: 1px solid #ddd; padding: 1.5rem; border-radius: 8px;">
-			<h2 style="margin-bottom: 0.5rem;">Rozdělení předmětů podle popularity</h2>
+		<div class="border border-gray-200 rounded-2xl p-6 flex flex-col gap-3">
+			<h2 class="text-lg font-600 text-gray-900">Rozdělení předmětů podle popularity</h2>
+			<p class="text-gray-500 text-sm flex-1">Spusťte algoritmus pro rozdělení předmětů do sloupců.</p>
 			<button
 				onclick={runDivision}
 				disabled={loading}
-				style="padding: 0.5rem 1rem; cursor: pointer;"
+				class="bg-violet-600 hover:bg-violet-500 text-white rounded-full px-5 py-2 text-sm font-500 transition-colors cursor-pointer w-fit disabled:opacity-50"
 			>
 				{loading ? 'Zpracovávání...' : 'Spustit rozdělení'}
 			</button>
 		</div>
 
-		<div style="border: 1px solid #ddd; padding: 1.5rem; border-radius: 8px;">
-			<h2 style="margin-bottom: 0.5rem;">Zařazení studentů do předmětů</h2>
-			<p style="margin-bottom: 1rem; color: #666;">Přiřadí studentům předměty podle jejich preferencí a rozdělení do sloupců.</p>
+		<div class="border border-gray-200 rounded-2xl p-6 flex flex-col gap-3">
+			<h2 class="text-lg font-600 text-gray-900">Zařazení studentů do předmětů</h2>
+			<p class="text-gray-500 text-sm flex-1">Přiřadí studentům předměty podle jejich preferencí a rozdělení do sloupců.</p>
 			<button
 				onclick={runEnrollment}
 				disabled={enrollLoading}
-				style="padding: 0.5rem 1rem; cursor: pointer;"
+				class="bg-violet-600 hover:bg-violet-500 text-white rounded-full px-5 py-2 text-sm font-500 transition-colors cursor-pointer w-fit disabled:opacity-50"
 			>
 				{enrollLoading ? 'Zpracovávání...' : 'Zařadit studenty'}
 			</button>
 		</div>
+
 	</div>
 
 	{#if error}
-		<div style="margin-top: 2rem; padding: 1rem; background: #fee; border: 1px solid #f88; border-radius: 8px; color: #c00;">
+		<div class="mt-8 p-4 bg-red-50 border border-red-200 rounded-2xl text-red-600 text-sm">
 			{error}
 		</div>
 	{/if}
 
 	{#if result}
-		<div style="margin-top: 2rem;">
-			<!-- TABLE 1: Ranking -->
-			<h2 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 1rem;">Pořadí předmětů podle oblíbenosti</h2>
-			<div style="display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-bottom: 2.5rem;">
+		<div class="mt-10">
+			<h2 class="text-xl font-600 text-gray-900 mb-4">Pořadí předmětů podle oblíbenosti</h2>
+			<div class="grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 mb-10">
 				{#each Object.entries(result.ranking) as [category, subjects]}
-					<div style="border: 1px solid #ddd; border-radius: 8px; overflow: hidden;">
-						<div style="background: #f9f9f9; padding: 0.75rem 1rem; font-weight: 600;">
-							{formatCategory(category)}
-						</div>
-						<table style="width: 100%; border-collapse: collapse; font-size: 0.875rem;">
+					<div class="border border-gray-200 rounded-2xl overflow-hidden">
+						<div class="bg-gray-50 px-4 py-3 font-600 text-gray-900 text-sm">{formatCategory(category)}</div>
+						<table class="w-full border-collapse text-sm">
 							<thead>
-								<tr style="border-bottom: 1px solid #ddd; text-align: left;">
-									<th style="padding: 0.5rem 1rem; width: 3rem;">#</th>
-									<th style="padding: 0.5rem 1rem;">Předmět</th>
-									<th style="padding: 0.5rem 1rem; text-align: right;">Body</th>
+								<tr class="border-b border-gray-200 text-left text-gray-500">
+									<th class="px-4 py-2 w-10">#</th>
+									<th class="px-4 py-2">Předmět</th>
+									<th class="px-4 py-2 text-right">Body</th>
 								</tr>
 							</thead>
 							<tbody>
 								{#each subjects as subject, i}
-									<tr style="border-bottom: 1px solid #eee;">
-										<td style="padding: 0.5rem 1rem; color: #999;">{i + 1}</td>
-										<td style="padding: 0.5rem 1rem;">{name(subject.subject_id)}</td>
-										<td style="padding: 0.5rem 1rem; text-align: right; font-family: monospace;">{subject.points}</td>
+									<tr class="border-b border-gray-100">
+										<td class="px-4 py-2 text-gray-400">{i + 1}</td>
+										<td class="px-4 py-2 text-gray-900">{name(subject.subject_id)}</td>
+										<td class="px-4 py-2 text-right font-mono text-gray-700">{subject.points}</td>
 									</tr>
 								{/each}
 							</tbody>
@@ -260,15 +251,14 @@
 				{/each}
 			</div>
 
-			<!-- TABLE 2: Columns -->
-			<h2 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 1rem;">Rozdělení do sloupců</h2>
+			<h2 class="text-xl font-600 text-gray-900 mb-4">Rozdělení do sloupců</h2>
 
 			{#if multiColumnCategories.length > 0}
-				<div style="display: flex; gap: 0.75rem; margin-bottom: 1rem; flex-wrap: wrap;">
+				<div class="flex gap-3 mb-4 flex-wrap">
 					{#each multiColumnCategories as cat}
 						<button
 							onclick={() => goto(`/admin/division-table?category=${cat}`)}
-							style="padding: 0.5rem 1rem; cursor: pointer; background: #2563eb; color: white; border: none; border-radius: 6px; font-size: 0.85rem;"
+							class="bg-violet-600 hover:bg-violet-500 text-white rounded-full px-5 py-2 text-sm font-500 transition-colors cursor-pointer"
 						>
 							Editovat rozřazení – {formatCategory(cat)}
 						</button>
@@ -276,26 +266,24 @@
 				</div>
 			{/if}
 
-			<div style="display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
+			<div class="grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
 				{#each Object.entries(result.columns) as [columnKey, subjects]}
-					<div style="border: 1px solid #bcd; border-radius: 8px; overflow: hidden;">
-						<div style="background: #eef4ff; padding: 0.75rem 1rem; font-weight: 600;">
-							{formatColumn(columnKey)}
-						</div>
-						<table style="width: 100%; border-collapse: collapse; font-size: 0.875rem;">
+					<div class="border border-violet-200 rounded-2xl overflow-hidden">
+						<div class="bg-violet-50 px-4 py-3 font-600 text-violet-900 text-sm">{formatColumn(columnKey)}</div>
+						<table class="w-full border-collapse text-sm">
 							<thead>
-								<tr style="border-bottom: 1px solid #ddd; text-align: left;">
-									<th style="padding: 0.5rem 1rem; width: 3rem;">#</th>
-									<th style="padding: 0.5rem 1rem;">Předmět</th>
-									<th style="padding: 0.5rem 1rem; text-align: right;">Body</th>
+								<tr class="border-b border-gray-200 text-left text-gray-500">
+									<th class="px-4 py-2 w-10">#</th>
+									<th class="px-4 py-2">Předmět</th>
+									<th class="px-4 py-2 text-right">Body</th>
 								</tr>
 							</thead>
 							<tbody>
 								{#each subjects as subject, i}
-									<tr style="border-bottom: 1px solid #eee;">
-										<td style="padding: 0.5rem 1rem; color: #999;">{i + 1}</td>
-										<td style="padding: 0.5rem 1rem;">{name(subject.subject_id)}</td>
-										<td style="padding: 0.5rem 1rem; text-align: right; font-family: monospace;">{subject.points}</td>
+									<tr class="border-b border-gray-100">
+										<td class="px-4 py-2 text-gray-400">{i + 1}</td>
+										<td class="px-4 py-2 text-gray-900">{name(subject.subject_id)}</td>
+										<td class="px-4 py-2 text-right font-mono text-gray-700">{subject.points}</td>
 									</tr>
 								{/each}
 							</tbody>
@@ -307,40 +295,39 @@
 	{/if}
 
 	{#if enrollError}
-		<div style="margin-top: 2rem; padding: 1rem; background: #fee; border: 1px solid #f88; border-radius: 8px; color: #c00;">
+		<div class="mt-8 p-4 bg-red-50 border border-red-200 rounded-2xl text-red-600 text-sm">
 			{enrollError}
 		</div>
 	{/if}
 
 	{#if enrollResult}
-		<div style="margin-top: 2rem;">
-			<h2 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 0.5rem;">Zařazení studentů</h2>
-			<div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
-				<p style="color: #666; margin: 0;">Celkem zařazeno: {enrollResult.count} přiřazení</p>
-				<a
+		<div class="mt-10">
+			<h2 class="text-xl font-600 text-gray-900 mb-2">Zařazení studentů</h2>
+			<div class="flex items-center gap-4 mb-4">
+				<p class="text-gray-500 text-sm">Celkem zařazeno: {enrollResult.count} přiřazení</p>
+				
 					href="/admin/enrollment/export"
 					download
-					style="padding: 0.5rem 1rem; background: #16a34a; color: white; border: none; border-radius: 6px; text-decoration: none; font-size: 0.85rem; cursor: pointer;"
-				>
+					class="bg-green-600 hover:bg-green-500 text-white rounded-full px-5 py-2 text-sm font-500 transition-colors no-underline"
+				
 					Stáhnout výsledky
-				</a>
+				
 			</div>
-
-			<div style="border: 1px solid #ddd; border-radius: 8px; overflow: hidden;">
-				<table style="width: 100%; border-collapse: collapse; font-size: 0.875rem;">
+			<div class="border border-gray-200 rounded-2xl overflow-hidden">
+				<table class="w-full border-collapse text-sm">
 					<thead>
-						<tr style="border-bottom: 1px solid #ddd; text-align: left; background: #f9f9f9;">
-							<th style="padding: 0.5rem 1rem;">Student</th>
-							<th style="padding: 0.5rem 1rem;">Předmět</th>
-							<th style="padding: 0.5rem 1rem;">Kategorie</th>
+						<tr class="border-b border-gray-200 text-left bg-gray-50 text-gray-500">
+							<th class="px-4 py-3">Student</th>
+							<th class="px-4 py-3">Předmět</th>
+							<th class="px-4 py-3">Kategorie</th>
 						</tr>
 					</thead>
 					<tbody>
 						{#each enrollResult.enrollments as e}
-							<tr style="border-bottom: 1px solid #eee;">
-								<td style="padding: 0.5rem 1rem;">{enrollResult.studentNames[e.student_id] ?? e.student_id}</td>
-								<td style="padding: 0.5rem 1rem;">{enrollResult.subjectNames[e.subject_id] ?? e.subject_id}</td>
-								<td style="padding: 0.5rem 1rem;">{enrollCategoryLabel(e)}</td>
+							<tr class="border-b border-gray-100">
+								<td class="px-4 py-3 text-gray-900">{enrollResult.studentNames[e.student_id] ?? e.student_id}</td>
+								<td class="px-4 py-3 text-gray-900">{enrollResult.subjectNames[e.subject_id] ?? e.subject_id}</td>
+								<td class="px-4 py-3 text-gray-500">{enrollCategoryLabel(e)}</td>
 							</tr>
 						{/each}
 					</tbody>

@@ -1,3 +1,4 @@
+
 <script lang="ts">
 	import { goto } from '$app/navigation';
 
@@ -38,10 +39,10 @@
 		return 'Čeká na vyřízení';
 	}
 
-	function stateColor(state: string): string {
-		if (state === 'accepted') return '#16a34a';
-		if (state === 'rejected') return '#dc2626';
-		return '#e67e00';
+	function stateDot(state: string): string {
+		if (state === 'accepted') return 'bg-green-500';
+		if (state === 'rejected') return 'bg-red-500';
+		return 'bg-amber-500';
 	}
 
 	async function updateState(subjectId: number, newState: string) {
@@ -69,65 +70,81 @@
 	}
 </script>
 
-<div style="max-width: 1200px; margin: 0 auto; padding: 2rem;">
-	<div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
-		<button onclick={() => goto('/admin')} style="padding: 0.4rem 0.8rem; cursor: pointer;">← Zpět</button>
-		<h1 style="margin: 0;">Správa předmětů</h1>
-	</div>
+<div class="max-w-6xl mx-auto px-6 py-10">
+
+	<button
+		onclick={() => goto('/admin')}
+		class="text-violet-600 hover:underline text-sm mb-6 flex items-center gap-1"
+	>
+		← Zpět
+	</button>
+
+	<h1 class="text-4xl font-heading text-gray-900 mb-1">Správa předmětů</h1>
+	<p class="text-gray-500 text-sm mb-6">Předměty ke schválení</p>
 
 	{#if waitlistedCount > 0}
-		<div style="padding: 0.75rem 1rem; background: #fff7ed; border-radius: 8px; margin-bottom: 1.5rem; color: #92400e;">
-		    {waitlistedCount} {waitlistedCount === 1 ? 'předmět čeká' : waitlistedCount < 5 ? 'předměty čekají' : 'předmětů čeká'} na vyřízení
+		<div class="px-4 py-3 bg-amber-50 border border-amber-200 rounded-xl mb-6 text-amber-800 text-sm font-500">
+			{waitlistedCount} {waitlistedCount === 1 ? 'předmět čeká' : waitlistedCount < 5 ? 'předměty čekají' : 'předmětů čeká'} na vyřízení
 		</div>
 	{/if}
 
-	<div style="display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap;">
-		<button onclick={() => filter = 'all'} style="padding: 0.4rem 0.8rem; cursor: pointer; {filter === 'all' ? 'font-weight: bold; text-decoration: underline;' : ''}">
-			Všechny ({subjects.length})
-		</button>
-		<button onclick={() => filter = 'waitlisted'} style="padding: 0.4rem 0.8rem; cursor: pointer; {filter === 'waitlisted' ? 'font-weight: bold; text-decoration: underline;' : ''}">
-			Čekající ({subjects.filter(s => s.state === 'waitlisted').length})
-		</button>
-		<button onclick={() => filter = 'accepted'} style="padding: 0.4rem 0.8rem; cursor: pointer; {filter === 'accepted' ? 'font-weight: bold; text-decoration: underline;' : ''}">
-			Schválené ({subjects.filter(s => s.state === 'accepted').length})
-		</button>
-		<button onclick={() => filter = 'rejected'} style="padding: 0.4rem 0.8rem; cursor: pointer; {filter === 'rejected' ? 'font-weight: bold; text-decoration: underline;' : ''}">
-			Zamítnuté ({subjects.filter(s => s.state === 'rejected').length})
-		</button>
+	<!-- Filter buttons -->
+	<div class="flex gap-2 mb-6 flex-wrap">
+		{#each [['all', 'Všechny', subjects.length], ['waitlisted', 'Čekající', subjects.filter(s => s.state === 'waitlisted').length], ['accepted', 'Schválené', subjects.filter(s => s.state === 'accepted').length], ['rejected', 'Zamítnuté', subjects.filter(s => s.state === 'rejected').length]] as [val, label, count]}
+			<button
+			
+				class="px-4 py-2 rounded-full text-sm font-500 transition-colors cursor-pointer border {filter === val ? 'bg-violet-600 text-white border-violet-600' : 'bg-white text-gray-600 border-gray-200 hover:border-violet-400'}"
+			>
+				{label} ({count})
+			</button>
+		{/each}
 	</div>
 
 	{#if errorMsg}
-		<div style="padding: 0.75rem 1rem; background: #fee; border: 1px solid #f88; border-radius: 8px; margin-bottom: 1rem; color: #c00;">
+		<div class="px-4 py-3 bg-red-50 border border-red-200 rounded-xl mb-4 text-red-600 text-sm">
 			{errorMsg}
 		</div>
 	{/if}
 
 	{#if filtered.length === 0}
-		<p style="color: #666;">Žádné předměty v této kategorii.</p>
+		<p class="text-gray-400 text-sm">Žádné předměty v této kategorii.</p>
 	{:else}
-		<div style="display: flex; flex-direction: column; gap: 1rem;">
-			{#each filtered as subject (subject.id)}
-				<div style="border: 1px solid #ddd; padding: 1.25rem; border-radius: 8px; display: flex; flex-direction: column; gap: 0.5rem;">
-					<div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.5rem;">
-						<div>
-							<h3 style="margin: 0;">{subject.name}</h3>
-							<p style="margin: 0.25rem 0; color: #666; font-size: 0.875rem;">
-								{subject.subject_type} · {subject.target_grade}. ročník · {data.teacherEmails[subject.teacher_id] ?? 'Neznámý učitel'}
-							</p>
-						</div>
-						<span style="padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; color: white; background: {stateColor(subject.state)};">
-							{stateLabel(subject.state)}
-						</span>
+		<!-- Table header -->
+		<div class="bg-violet-600 rounded-t-xl grid grid-cols-[2fr_1fr_1fr_auto] px-6 py-3">
+			<span class="text-white font-600 text-sm">Jméno</span>
+			<span class="text-white font-600 text-sm">Typ / Ročník</span>
+			<span class="text-white font-600 text-sm">Status</span>
+			<span class="text-white font-600 text-sm">Akce</span>
+		</div>
+
+		<!-- Table rows -->
+		<div class="border border-t-0 border-gray-200 rounded-b-xl overflow-hidden">
+			{#each filtered as subject, i (subject.id)}
+				<div class="grid grid-cols-[2fr_1fr_1fr_auto] px-6 py-4 items-center gap-4 {i !== filtered.length - 1 ? 'border-b border-gray-100' : ''}">
+
+					<div>
+						<p class="font-600 text-gray-900 text-sm">{subject.name}</p>
+						<p class="text-gray-400 text-xs mt-0.5">{data.teacherEmails[subject.teacher_id] ?? 'Neznámý učitel'}</p>
+						{#if subject.description}
+							<p class="text-gray-500 text-xs mt-1">{subject.description}</p>
+						{/if}
 					</div>
 
-					<p style="margin: 0; color: #444; font-size: 0.9rem;">{subject.description}</p>
+					<div class="text-sm text-gray-600">
+						{subject.subject_type} · {subject.target_grade}. ročník
+					</div>
 
-					<div style="display: flex; gap: 0.5rem; margin-top: 0.5rem; flex-wrap: wrap;">
+					<div class="flex items-center gap-2">
+						<span class="w-2 h-2 rounded-full {stateDot(subject.state)}"></span>
+						<span class="text-sm text-gray-700">{stateLabel(subject.state)}</span>
+					</div>
+
+					<div class="flex gap-2 flex-wrap">
 						{#if subject.state !== 'accepted'}
 							<button
 								onclick={() => updateState(subject.id, 'accepted')}
 								disabled={updating === subject.id}
-								style="padding: 0.4rem 0.8rem; cursor: pointer; background: #009951; color: white; border: none; border-radius: 6px;"
+								class="px-3 py-1.5 bg-green-600 hover:bg-green-500 text-white text-xs font-500 rounded-lg cursor-pointer disabled:opacity-50 transition-colors"
 							>
 								{updating === subject.id ? '...' : 'Schválit'}
 							</button>
@@ -136,7 +153,7 @@
 							<button
 								onclick={() => updateState(subject.id, 'rejected')}
 								disabled={updating === subject.id}
-								style="padding: 0.4rem 0.8rem; cursor: pointer; background: #FF5356; color: white; border: none; border-radius: 6px;"
+								class="px-3 py-1.5 bg-red-500 hover:bg-red-400 text-white text-xs font-500 rounded-lg cursor-pointer disabled:opacity-50 transition-colors"
 							>
 								{updating === subject.id ? '...' : 'Zamítnout'}
 							</button>
@@ -145,12 +162,13 @@
 							<button
 								onclick={() => updateState(subject.id, 'waitlisted')}
 								disabled={updating === subject.id}
-								style="padding: 0.4rem 0.8rem; cursor: pointer; background: #e67e00; color: white; border: none; border-radius: 6px;"
+								class="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-white text-xs font-500 rounded-lg cursor-pointer disabled:opacity-50 transition-colors"
 							>
 								{updating === subject.id ? '...' : 'Vrátit na čekání'}
 							</button>
 						{/if}
 					</div>
+
 				</div>
 			{/each}
 		</div>
